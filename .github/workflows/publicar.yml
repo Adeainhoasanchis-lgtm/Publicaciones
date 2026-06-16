@@ -1,0 +1,29 @@
+name: Publicar en Instagram
+
+on:
+  schedule:
+    - cron: "0 8 * * *"   # cada día a las 10:00 hora España (08:00 UTC)
+  workflow_dispatch:        # permite lanzarlo a mano desde GitHub
+
+permissions:
+  contents: write
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Publicar siguiente foto aprobada
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+        run: node publicar-ig.js
+
+      - name: Guardar cola actualizada
+        run: |
+          git config user.name "bot-instagram"
+          git config user.email "bot@logisticapymes.com"
+          git add cola.json
+          git diff --staged --quiet || git commit -m "Marcar publicado [skip ci]"
+          git push
